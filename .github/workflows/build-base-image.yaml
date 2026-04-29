@@ -1,0 +1,73 @@
+name: Build base images
+
+on:
+  push:
+    branches:
+      - 'main'
+    tags:
+      - '*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    # - name: Log in to Docker Hub
+    #   uses: docker/login-action@v2
+    #   with:
+    #     username: ${{ secrets.DOCKER_USERNAME }}
+    #     password: ${{ secrets.DOCKER_PASSWORD }}
+
+    - name: Log in to GitHub Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build and push remote
+      uses: docker/bake-action@v5
+      with:
+        push: true
+        set: |
+          *.platform=linux/amd64,linux/arm64
+          cli.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/cli:latest
+          nginx.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/nginx:latest
+          php.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/php:latest
+          solr.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/solr:latest
+
+    - name: Build and push remote (tag)
+      if: ${{ github.ref_type == 'tag' }}
+      uses: docker/bake-action@v5
+      with:
+        push: true
+        set: |
+          *.platform=linux/amd64,linux/arm64
+          cli.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/cli:${{ github.ref_name }}
+          nginx.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/nginx:${{ github.ref_name }}
+          php.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/php:${{ github.ref_name }}
+          solr.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/solr:${{ github.ref_name }}
+          
+
+    - name: List images
+      run: docker image ls
+
+    - name: Build and push local
+      uses: docker/bake-action@v5
+      with:
+        load: true
+        set: |
+          *.platform=linux/amd64
+          cli.tags=delphos-baseimage-drupal:latest
+          nginx.tags=delphos-baseimage-drupal:latest
+          php.tags=delphos-baseimage-drupal:latest
+          solr.tags=delphos-baseimage-drupal:latest
+
+    - name: List images
+      run: docker image ls
