@@ -40,7 +40,6 @@ jobs:
           cli.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/cli:latest
           nginx.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/nginx:latest
           php.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/php:latest
-          solr.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/solr:latest
 
     - name: Build and push remote (tag)
       if: ${{ github.ref_type == 'tag' }}
@@ -52,7 +51,6 @@ jobs:
           cli.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/cli:${{ github.ref_name }}
           nginx.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/nginx:${{ github.ref_name }}
           php.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/php:${{ github.ref_name }}
-          solr.tags=ghcr.io/${{ github.repository_owner }}/delphos-baseimage-drupal/solr:${{ github.ref_name }}
           
 
     - name: List images
@@ -67,7 +65,6 @@ jobs:
           cli.tags=delphos-baseimage-drupal:latest
           nginx.tags=delphos-baseimage-drupal:latest
           php.tags=delphos-baseimage-drupal:latest
-          solr.tags=delphos-baseimage-drupal:latest
 
     - name: List images
       run: docker image ls
